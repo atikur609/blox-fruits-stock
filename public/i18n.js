@@ -727,3 +727,10 @@ window.I18N = {
     }
   }
 };
+
+// AS GAMERZ: সব ভাষায় নিজের নাম
+for (const code of window.I18N_ORDER) {
+  const t = window.I18N[code].t;
+  t.title = 'AS GAMERZ | Blox Fruit Stocks';
+  t.footer = 'AS GAMERZ · Not affiliated with Roblox or Blox Fruits';
+}

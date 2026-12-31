@@ -1,13 +1,18 @@
 name: Discord Alert
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '10 */2 * * *'
 jobs:
-  test:
+  alert:
     runs-on: ubuntu-latest
     steps:
-      - name: Send test message
+      - name: Send stock
         env:
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
-          curl -f -H "Content-Type: application/json" \
-            -d '{"content":"✅ AS GAMERZ alert কাজ করছে!"}' "$WEBHOOK"
+          curl -fsS https://blox-fruits-stock-ochre.vercel.app/api/stock -o stock.json
+          jq -e '(.normal.items + .mirage.items) | length > 0' stock.json
+          jq 'def list(x): if (x|length) == 0 then "নেই" else (x | map("\(.unicode // "🍎") \(.name)") | join("\n")) end;
+            {content: "**AS GAMERZ | Blox Fruit Stocks**\n\n**Normal**\n\(list(.normal.items))\n\n**Mirage**\n\(list(.mirage.items))"}' stock.json > msg.json
+          curl -fsS -H "Content-Type: application/json" -d @msg.json "$WEBHOOK"

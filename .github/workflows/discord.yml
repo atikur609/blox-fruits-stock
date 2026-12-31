@@ -13,6 +13,12 @@ jobs:
         run: |
           curl -fsS https://blox-fruits-stock-ochre.vercel.app/api/stock -o stock.json
           jq -e '(.normal.items + .mirage.items) | length > 0' stock.json
-          jq 'def list(x): if (x|length) == 0 then "নেই" else (x | map("\(.unicode // "🍎") \(.name)") | join("\n")) end;
-            {content: "**AS GAMERZ | Blox Fruit Stocks**\n\n**Normal**\n\(list(.normal.items))\n\n**Mirage**\n\(list(.mirage.items))"}' stock.json > msg.json
+          cat > f.jq <<'EOF'
+          def e: {"Rocket":"<:RocketFruit:1185094538428174376>","Spin":"<:SpinFruit:1185094501442797609>","Bomb":"<:BombFruit:1185094414696194049>","Ice":"<:IceFruit:1185094223633064007>","Rubber":"<:RubberFruit:1185094013540384828>"};
+          def money: if . == null then "?" elif . >= 1000000 then "\(. / 100000 | round / 10)M" elif . >= 1000 then "\(. / 100 | round / 10)K" else "\(.)" end;
+          def list: if length == 0 then "নেই" else map("\(e[.name] // .unicode // "🍎") \(.name)-\(.name)<a:ArrowR:1186305605107974186><:Beli:1186304334493913181>\(.price | money)") | join("\n") end;
+          def when: (. / 1000 | floor) as $t | "<t:\($t):t> (<t:\($t):R>)";
+          {content: "**AS GAMERZ | Blox Fruit Stocks**\n🕒 <t:\(now | floor):f>\n\n**Normal** • পরের stock: \(.normal.nextChangeAt | when)\n\(.normal.items | list)\n\n**Mirage** • পরের stock: \(.mirage.nextChangeAt | when)\n\(.mirage.items | list)"}
+          EOF
+          jq -f f.jq stock.json > msg.json
           curl -fsS -H "Content-Type: application/json" -d @msg.json "$WEBHOOK"

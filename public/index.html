@@ -118,5 +118,9 @@
   <script src="/i18n.js?v=2"></script>
   <script src="/snippets.js?v=3"></script>
   <script src="/app.js?v=2"></script>
+  <script>
+  [...document.querySelectorAll('table')].slice(0, 2)
+    .forEach(t => t.classList.add('cards'));
+</script>
 </body>
 </html>

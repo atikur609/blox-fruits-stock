@@ -1,0 +1,13 @@
+name: Discord Alert
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send test message
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          curl -f -H "Content-Type: application/json" \
+            -d '{"content":"✅ AS GAMERZ alert কাজ করছে!"}' "$WEBHOOK"
